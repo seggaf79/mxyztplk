@@ -27,6 +27,7 @@ interface Slider {
     judul: string;
     sub_judul?: string;
     gambar: string;
+    gambar_url?: string | null;
     urutan: number;
 }
 
@@ -520,22 +521,32 @@ export default function Welcome({
                         ) : (
                             // Dynamic Sliders without overlay texts
                             <div className="relative w-full h-[240px] md:h-[340px] lg:h-[390px]">
-                                {sliders.map((slider, index) => (
-                                    <div
-                                        key={slider.id}
-                                        className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out flex items-center ${
-                                            index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                                        }`}
-                                    >
-                                        <div 
-                                            className="absolute inset-0 bg-cover bg-center transition-transform duration-[6000ms]"
-                                            style={{ 
-                                                backgroundImage: `url(${slider.gambar})`,
-                                                transform: index === currentSlide ? 'scale(1.05)' : 'scale(1.00)'
-                                            }}
-                                        />
-                                    </div>
-                                ))}
+                                {sliders.map((slider, index) => {
+                                    const imageUrl =
+                                        slider.gambar_url ||
+                                        (slider.gambar.startsWith('http://') ||
+                                        slider.gambar.startsWith('https://') ||
+                                        slider.gambar.startsWith('/')
+                                            ? slider.gambar
+                                            : `/storage/${slider.gambar}`);
+
+                                    return (
+                                        <div
+                                            key={slider.id}
+                                            className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out flex items-center ${
+                                                index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                                            }`}
+                                        >
+                                            <div 
+                                                className="absolute inset-0 bg-cover bg-center transition-transform duration-[6000ms]"
+                                                style={{ 
+                                                    backgroundImage: `url("${imageUrl}")`,
+                                                    transform: index === currentSlide ? 'scale(1.05)' : 'scale(1.00)'
+                                                }}
+                                            />
+                                        </div>
+                                    );
+                                })}
 
                                 {/* Slider Navigation Indicators */}
                                 {sliders.length > 1 && (

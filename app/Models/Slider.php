@@ -11,6 +11,10 @@ class Slider extends Model
 
     protected $table = 'sliders';
 
+    protected $appends = [
+        'gambar_url',
+    ];
+
     protected $fillable = [
         'judul',
         'subjudul',
@@ -31,7 +35,20 @@ class Slider extends Model
 
     public function getGambarUrlAttribute(): ?string
     {
-        return $this->gambar ? asset('storage/' . $this->gambar) : null;
+        if (! $this->gambar) {
+            return null;
+        }
+
+        if (str_starts_with($this->gambar, 'http://') || str_starts_with($this->gambar, 'https://')) {
+            return $this->gambar;
+        }
+
+        $path = ltrim($this->gambar, '/');
+        if (! str_starts_with($path, 'storage/')) {
+            $path = 'storage/' . $path;
+        }
+
+        return asset($path);
     }
 
     public function scopeAktif($query)
